@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TEDxNewy Salon | Newcastle 2050: What If?</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+
+    :root {
+      --ted-red: #e62b1e;
+      --bg: #050505;
+      --panel: rgba(8, 8, 8, 0.9);
+      --line-rail: #ff6358;
+      --line-pod: #ffd76d;
+      --line-bike: #41e89f;
+      --line-ferry: #63d5ff;
+      --text: #f5f5f5;
+      --muted: #d7d7d7;
+    }
+
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 18% 10%, #242424 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: "Barlow", "Avenir Next", "Segoe UI", sans-serif;
+      overflow: hidden;
+    }
+
+    .stage {
+      width: 100%;
+      height: 100%;
+      padding: clamp(0.7rem, 1.2vw, 1.2rem);
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(280px, 0.9fr);
+      gap: clamp(0.7rem, 1.1vw, 1.1rem);
+    }
+
+    .map-panel,
+    .feed-panel {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      position: relative;
+      overflow: hidden;
+      background: var(--panel);
+    }
+
+    .logo-wrap {
+      position: absolute;
+      left: clamp(0.6rem, 1.1vw, 1rem);
+      top: clamp(0.6rem, 1.1vw, 1rem);
+      z-index: 8;
+      width: clamp(230px, 22vw, 430px);
+      background: rgba(0, 0, 0, 0.62);
+      padding: 0.4rem 0.5rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(2px);
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      display: block;
+      height: auto;
+    }
+
+    .map-title {
+      position: absolute;
+      left: clamp(0.8rem, 1.2vw, 1.3rem);
+      bottom: clamp(0.7rem, 1.3vw, 1.2rem);
+      z-index: 8;
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 0.6rem 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .map-title strong {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(0.95rem, 1.7vw, 1.4rem);
+      display: block;
+      color: #fff;
+    }
+
+    .map-title span {
+      font-size: clamp(0.62rem, 0.9vw, 0.8rem);
+      color: var(--muted);
+    }
+
+    .city-map,
+    .overlay,
+    .routes,
+    .vehicles,
+    .ticker {
+      position: absolute;
+      inset: 0;
+    }
+
+    .city-map {
+      background:
+        radial-gradient(circle at 70% 12%, rgba(22, 72, 112, 0.75), rgba(22, 72, 112, 0.2) 40%, transparent 58%),
+        linear-gradient(180deg, #121212 0%, #0a0a0a 100%);
+      overflow: hidden;
+    }
+
+    .harbour {
+      display: none;
+    }
+
+    .district {
+      position: absolute;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: linear-gradient(145deg, rgba(246, 246, 246, 0.09), rgba(246, 246, 246, 0.03));
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+    }
+
+    .district.a { left: 10%; top: 42%; width: 17%; height: 14%; }
+    .district.b { left: 30%; top: 39%; width: 19%; height: 15%; }
+    .district.c { left: 53%; top: 40%; width: 21%; height: 14%; }
+    .district.d { left: 76%; top: 41%; width: 16%; height: 16%; }
+    .district.e { left: 14%; top: 61%; width: 24%; height: 18%; }
+    .district.f { left: 42%; top: 60%; width: 26%; height: 20%; }
+    .district.g { left: 72%; top: 62%; width: 18%; height: 18%; }
+
+    .road {
+      position: absolute;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+    }
+
+    .road.one { left: 8%; top: 45%; width: 84%; height: 2.4%; }
+    .road.two { left: 12%; top: 56%; width: 79%; height: 2.2%; }
+    .road.three { left: 19%; top: 72%; width: 65%; height: 2.1%; }
+
+    .label {
+      position: absolute;
+      color: rgba(255, 255, 255, 0.68);
+      font-size: clamp(0.58rem, 0.9vw, 0.75rem);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 600;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
+    }
+
+    .label.harbour { left: 42%; top: 15%; }
+    .label.civic { left: 47%; top: 51%; }
+    .label.west { left: 19%; top: 53%; }
+    .label.east { left: 77%; top: 53%; }
+
+    .map-grid {
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 44px),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 44px);
+      opacity: 0.5;
+    }
+
+    .overlay {
+      background:
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.42)),
+        linear-gradient(130deg, rgba(37, 183, 255, 0.14), rgba(255, 115, 85, 0.14));
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .route {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.95;
+    }
+
+    .route.rail {
+      stroke: var(--line-rail);
+      stroke-width: 7;
+      stroke-dasharray: 8 10;
+      animation: dashMove 16s linear infinite;
+      filter: drop-shadow(0 0 6px rgba(255, 99, 88, 0.75));
+    }
+
+    .route.pod {
+      stroke: var(--line-pod);
+      stroke-width: 5;
+      stroke-dasharray: 3 10;
+      animation: dashMove 10s linear infinite;
+      filter: drop-shadow(0 0 6px rgba(255, 215, 109, 0.75));
+    }
+
+    .route.bike {
+      stroke: var(--line-bike);
+      stroke-width: 4;
+      stroke-dasharray: 2 8;
+      animation: dashMove 7s linear infinite;
+      opacity: 0.85;
+    }
+
+    .route.ferry {
+      stroke: var(--line-ferry);
+      stroke-width: 4;
+      stroke-dasharray: 1 8;
+      animation: dashMove 8s linear infinite;
+      opacity: 0.85;
+    }
+
+    .routes,
+    .vehicles {
+      transform: translateY(140px);
+    }
+
+    .vehicle {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 11px currentColor;
+    }
+
+    .vehicle.tram { color: var(--line-rail); background: var(--line-rail); }
+    .vehicle.pod { color: var(--line-pod); background: var(--line-pod); width: 10px; height: 10px; }
+    .vehicle.ebike { color: var(--line-bike); background: var(--line-bike); width: 9px; height: 9px; }
+    .vehicle.ferry { color: var(--line-ferry); background: var(--line-ferry); width: 10px; height: 10px; }
+
+    .feed-panel {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      background:
+        radial-gradient(circle at 88% 10%, rgba(230, 43, 30, 0.24), transparent 38%),
+        linear-gradient(155deg, rgba(22, 22, 22, 0.92), rgba(8, 8, 8, 0.95));
+    }
+
+    .feed-head {
+      padding: clamp(0.8rem, 1vw, 1rem);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .feed-head h1 {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(1.1rem, 2.1vw, 1.65rem);
+      letter-spacing: 0.01em;
+      line-height: 1.08;
+    }
+
+    .feed-head h1 span { color: var(--ted-red); }
+
+    .feed-head p {
+      margin: 0.45rem 0 0;
+      font-size: clamp(0.78rem, 1vw, 0.9rem);
+      color: #e3e3e3;
+      line-height: 1.4;
+    }
+
+    .bubble-canvas {
+      position: relative;
+      overflow: hidden;
+      min-height: 260px;
+      padding: 0.4rem;
+    }
+
+    .bubble {
+      position: absolute;
+      width: 23%;
+      min-width: 160px;
+      padding: 0.5rem 0.65rem;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(2px);
+      color: #fff;
+      font-size: clamp(0.68rem, 0.93vw, 0.86rem);
+      line-height: 1.3;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+      animation: floatUp linear forwards;
+    }
+
+    .bubble strong {
+      color: #fff6a1;
+      font-weight: 600;
+    }
+
+    .feed-footer {
+      display: grid;
+      grid-template-columns: 98px 1fr;
+      gap: 0.75rem;
+      align-items: center;
+      padding: 0.8rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    .qr {
+      width: 98px;
+      aspect-ratio: 1;
+      border: 2px solid rgba(255, 255, 255, 0.86);
+      border-radius: 8px;
+      background:
+        conic-gradient(from 90deg at 12px 12px, #fff 0 90deg, #000 0 180deg, #fff 0 270deg, #000 0) 0 0 / 24px 24px,
+        repeating-linear-gradient(90deg, #000 0 12px, #fff 12px 24px),
+        repeating-linear-gradient(0deg, #000 0 12px, #fff 12px 24px);
+      box-shadow: inset 0 0 0 5px rgba(0, 0, 0, 0.36);
+    }
+
+    .qr-copy {
+      font-size: clamp(0.73rem, 1vw, 0.9rem);
+      color: #f0f0f0;
+      line-height: 1.35;
+    }
+
+    .qr-copy strong {
+      display: block;
+      color: #ffffff;
+      margin-bottom: 0.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-size: 0.82em;
+    }
+
+    .ticker {
+      pointer-events: none;
+    }
+
+    .pill {
+      position: absolute;
+      right: 0.8rem;
+      top: 0.8rem;
+      z-index: 8;
+      padding: 0.35rem 0.5rem;
+      border-radius: 999px;
+      font-size: clamp(0.58rem, 0.88vw, 0.75rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(0, 0, 0, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+    }
+
+    @keyframes dashMove {
+      to { stroke-dashoffset: -360; }
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(18px) scale(0.95); opacity: 0; }
+      10% { opacity: 1; }
+      100% { transform: translateY(-130px) scale(1); opacity: 0; }
+    }
+
+    @media (max-width: 1000px) {
+      .stage {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1.12fr 0.88fr;
+      }
+
+      .logo-wrap {
+        width: clamp(190px, 42vw, 300px);
+      }
+
+      .feed-footer {
+        grid-template-columns: 86px 1fr;
+      }
+
+      .qr { width: 86px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <section class="map-panel" aria-label="Newcastle 2050 transport map">
+      <div class="logo-wrap">
+        <img src="./tedxnewy-salon-logo-provided.png" alt="TEDxNewy Salon logo" />
+      </div>
+
+      <div class="city-map" aria-hidden="true">
+        <div class="harbour"></div>
+        <div class="map-grid"></div>
+        <div class="district a"></div>
+        <div class="district b"></div>
+        <div class="district c"></div>
+        <div class="district d"></div>
+        <div class="district e"></div>
+        <div class="district f"></div>
+        <div class="district g"></div>
+        <div class="road one"></div>
+        <div class="road two"></div>
+        <div class="road three"></div>
+        <span class="label harbour">Hunter River</span>
+        <span class="label civic">Civic Hub</span>
+        <span class="label west">Interchange</span>
+        <span class="label east">Queens Wharf</span>
+      </div>
+      <div class="overlay"></div>
+      <div class="pill">Live projection mockup</div>
+
+      <svg class="routes" viewBox="0 0 1200 700" preserveAspectRatio="none" aria-hidden="true">
+        <path class="route rail" d="M 90 480 C 250 470, 430 501, 680 487 S 980 475, 1130 435" />
+        <path class="route rail" d="M 150 540 C 290 520, 420 545, 600 557 S 870 567, 1050 535" />
+        <path class="route pod" d="M 610 365 C 720 355, 840 370, 1000 363" />
+        <path class="route pod" d="M 550 651 C 660 641, 760 657, 930 645" />
+        <path class="route bike" d="M 180 695 C 300 675, 480 700, 690 700" />
+        <path class="route bike" d="M 345 427 C 425 411, 505 419, 618 435" />
+        <path class="route ferry" d="M 410 287 C 570 278, 760 293, 1005 287" />
+      </svg>
+
+      <div class="vehicles" aria-hidden="true">
+        <span class="vehicle tram" data-path="0" data-speed="0.00009" data-y-offset="-30"></span>
+        <span class="vehicle pod" data-path="2" data-speed="0.00012"></span>
+        <span class="vehicle ebike" data-path="5" data-speed="0.00015"></span>
+        <span class="vehicle ferry" data-path="6" data-speed="0.00010"></span>
+      </div>
+
+      <div class="map-title">
+        <strong>Newcastle 2050: What If?</strong>
+        <span>Future mobility network: light rail, pods, e-bikes, ferries</span>
+      </div>
+    </section>
+
+    <aside class="feed-panel" aria-label="Live response feed">
+      <header class="feed-head">
+        <h1><span>Live</span> Community Feed</h1>
+        <p>What would Newcastle transport feel like in 2050? Share one idea and watch it appear in real time.</p>
+      </header>
+
+      <div class="bubble-canvas" id="bubbleCanvas" aria-live="polite"></div>
+
+      <footer class="feed-footer">
+        <div class="qr" aria-hidden="true"></div>
+        <div class="qr-copy">
+          <strong>Scan to contribute</strong>
+          Open the TEDxNewy Salon prompt on your phone and post your idea for a future-ready city.
+        </div>
+      </footer>
+    </aside>
+  </main>
+
+  <script>
+    const sampleResponses = [
+      "<strong>Amy:</strong> Autonomous pods for late-night travel between beaches and civic hub.",
+      "<strong>Leo:</strong> Convert one lane on every main street into protected e-bike corridors.",
+      "<strong>Mina:</strong> Light rail extension to major schools and hospitals by 2050.",
+      "<strong>Jordan:</strong> Integrated ferry + rail ticketing with one monthly pass.",
+      "<strong>Casey:</strong> Car-free Fridays in the city centre with pop-up green transport zones.",
+      "<strong>Ravi:</strong> Solar-charged pod stations every 600 meters around the CBD.",
+      "<strong>Nia:</strong> Safe micromobility routes that include accessible mobility scooters.",
+      "<strong>Sam:</strong> Keep heritage streets, but prioritize quiet electric public transport.",
+      "<strong>Taylor:</strong> AI traffic orchestration to reduce wait times at intersections.",
+      "<strong>Elle:</strong> Transit map and app with real-time accessibility and crowding data."
+    ];
+
+    const bubbleCanvas = document.getElementById("bubbleCanvas");
+    const bubbleLanes = [8, 33, 58, 83];
+    const laneAvailableAt = new Array(bubbleLanes.length).fill(0);
+
+    function spawnBubble() {
+      const now = performance.now();
+      const freeLanes = bubbleLanes
+        .map((_, idx) => idx)
+        .filter((idx) => laneAvailableAt[idx] <= now);
+
+      if (!freeLanes.length) {
+        return;
+      }
+
+      const laneIndex = freeLanes[Math.floor(Math.random() * freeLanes.length)];
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.innerHTML = sampleResponses[Math.floor(Math.random() * sampleResponses.length)];
+      bubble.style.left = `${bubbleLanes[laneIndex]}%`;
+      bubble.style.top = `${82 + Math.random() * 5}%`;
+      const duration = 7 + Math.random() * 5;
+      bubble.style.animationDuration = `${duration}s`;
+      bubbleCanvas.appendChild(bubble);
+      laneAvailableAt[laneIndex] = now + (duration + 0.5) * 1000;
+
+      setTimeout(() => {
+        bubble.remove();
+      }, (duration + 0.6) * 1000);
+    }
+
+    for (let i = 0; i < 4; i += 1) {
+      setTimeout(spawnBubble, 250 * i);
+    }
+    setInterval(spawnBubble, 850);
+
+    const paths = [...document.querySelectorAll(".routes .route")];
+    const vehicles = [...document.querySelectorAll(".vehicle")];
+
+    const movers = vehicles.map((vehicle, index) => {
+      const pathIndex = Number(vehicle.dataset.path || index % paths.length);
+      const path = paths[pathIndex];
+      const speed = Number(vehicle.dataset.speed || 0.0001);
+      const progress = Math.random();
+      const yOffset = Number(vehicle.dataset.yOffset || 0);
+      return { vehicle, path, speed, progress, yOffset };
+    });
+
+    let lastTime = performance.now();
+
+    function animate(now) {
+      const delta = now - lastTime;
+      lastTime = now;
+
+      movers.forEach((mover) => {
+        mover.progress = (mover.progress + delta * mover.speed) % 1;
+        const point = mover.path.getPointAtLength(mover.path.getTotalLength() * mover.progress);
+        mover.vehicle.style.left = `${(point.x / 1200) * 100}%`;
+        mover.vehicle.style.top = `${(point.y / 700) * 100 + mover.yOffset}%`;
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+
+  </script>
+</body>
+</html>
